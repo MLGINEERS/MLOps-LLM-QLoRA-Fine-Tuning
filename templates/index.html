@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML & DL Q&A Assistant</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --card: #ffffff;
+            --text: #1d2433;
+            --muted: #667085;
+            --accent: #3b5bdb;
+            --accent-dark: #2f4ac0;
+            --border: #dfe3ec;
+            --ok: #2b8a3e;
+            --warn: #e8590c;
+            --error: #c92a2a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        header h1 { margin: 0; font-size: 22px; }
+        header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #eef1f8;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+        .dot.ok { background: var(--ok); }
+        main {
+            max-width: 1180px;
+            margin: 28px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+            gap: 24px;
+        }
+        @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+        .card h2 { margin: 0 0 14px; font-size: 17px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        textarea, select, input[type="number"] {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font: inherit;
+            background: #fff;
+        }
+        textarea { min-height: 110px; resize: vertical; }
+        textarea:focus, select:focus, input:focus { outline: 2px solid #c5d0fa; border-color: var(--accent); }
+        .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+        @media (max-width: 640px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .chip {
+            border: 1px solid var(--border);
+            background: #f8f9fc;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .chip:hover { border-color: var(--accent); color: var(--accent); }
+        .actions { display: flex; gap: 12px; margin-top: 18px; align-items: center; }
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 20px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--accent);
+            color: #fff;
+        }
+        button:hover { background: var(--accent-dark); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button.secondary { background: #eef1f8; color: var(--text); }
+        button.secondary:hover { background: #e2e7f3; }
+        .answer {
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            min-height: 60px;
+        }
+        .meta { color: var(--muted); font-size: 13px; margin-top: 10px; }
+        .error { color: var(--error); }
+        .spinner {
+            width: 18px; height: 18px;
+            border: 3px solid #d0d7f5;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        td { padding: 7px 0; border-bottom: 1px solid #eef0f5; }
+        td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+        pre.logs {
+            background: #11151f;
+            color: #d7dce8;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12px;
+            max-height: 240px;
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+        .history-item { border-bottom: 1px solid #eef0f5; padding: 10px 0; font-size: 14px; }
+        .history-item strong { display: block; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>ML & DL Q&A Assistant</h1>
+        <p>Qwen2.5 instruction model fine-tuned with QLoRA on machine learning and deep learning question-answer pairs</p>
+    </div>
+    <span class="badge"><span class="dot" id="status-dot"></span><span id="status-text">Loading model...</span></span>
+</header>
+
+<main>
+    <section class="card">
+        <h2>Ask a question</h2>
+        <label for="question">Question</label>
+        <textarea id="question" placeholder="e.g. What is the vanishing gradient problem and how can it be mitigated?"></textarea>
+
+        <div class="examples">
+            <span class="chip">What is the difference between bagging and boosting?</span>
+            <span class="chip">How does dropout prevent overfitting?</span>
+            <span class="chip">Explain the role of the discount factor in reinforcement learning.</span>
+            <span class="chip">What does torch.no_grad() do in PyTorch?</span>
+            <span class="chip">Why is batch normalization useful?</span>
+        </div>
+
+        <div class="row">
+            <div>
+                <label for="level">Audience level</label>
+                <select id="level">
+                    {% for level in levels %}
+                    <option value="{{ level }}" {% if level == default_level %}selected{% endif %}>{{ level }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="style">Answer style</label>
+                <select id="style">
+                    {% for style in styles %}
+                    <option value="{{ style }}" {% if style == default_style %}selected{% endif %}>{{ style | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="temperature">Temperature</label>
+                <input type="number" id="temperature" min="0" max="1.5" step="0.1" value="{{ temperature }}">
+            </div>
+            <div>
+                <label for="max-tokens">Max new tokens</label>
+                <input type="number" id="max-tokens" min="16" max="512" step="16" value="{{ max_new_tokens }}">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="ask">Get answer</button>
+            <button class="secondary" id="clear">Clear</button>
+            <div class="spinner" id="spinner"></div>
+        </div>
+
+        <div class="answer" id="answer">The answer will appear here.</div>
+        <div class="meta" id="answer-meta"></div>
+    </section>
+
+    <aside style="display:grid; gap:24px; align-content:start;">
+        <section class="card">
+            <h2>Served model</h2>
+            <table id="model-table"><tr><td>Status</td><td>loading...</td></tr></table>
+        </section>
+
+        <section class="card">
+            <h2>Training pipeline</h2>
+            <p class="meta" style="margin-top:0">Runs ingestion, validation, transformation, QLoRA fine-tuning, evaluation and the model pusher. A GPU is strongly recommended.</p>
+            <div class="actions" style="margin-top:8px">
+                <button class="secondary" id="train">Start training</button>
+                <span class="meta" id="train-status" style="margin:0">idle</span>
+            </div>
+            <pre class="logs" id="train-logs" style="display:none"></pre>
+        </section>
+
+        <section class="card">
+            <h2>History</h2>
+            <div id="history" class="meta">No questions yet.</div>
+        </section>
+    </aside>
+</main>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+    const history = [];
+    let trainingTimer = null;
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    async function refreshModel() {
+        try {
+            const res = await fetch("/model");
+            const info = await res.json();
+            $("status-dot").classList.toggle("ok", info.loaded);
+            $("status-text").textContent = info.loaded
+                ? (info.fine_tuned ? "Fine-tuned model ready" : "Base model ready (no adapter found)")
+                : "Loading model...";
+            const rows = [
+                ["Base model", info.base_model],
+                ["Fine-tuned adapter", info.fine_tuned ? "yes" : "no"],
+                ["Adapter source", info.adapter_source || "-"],
+                ["Device", info.device],
+            ];
+            const metrics = (info.model_card && info.model_card.metrics) || {};
+            const base = (info.model_card && info.model_card.base_metrics) || {};
+            if (metrics.rougeL !== undefined) {
+                rows.push(["ROUGE-L (base → fine-tuned)", `${base.rougeL ?? "-"} → ${metrics.rougeL}`]);
+                rows.push(["Perplexity (base → fine-tuned)", `${base.perplexity ?? "-"} → ${metrics.perplexity}`]);
+            }
+            if (info.model_card && info.model_card.published_at) rows.push(["Published", info.model_card.published_at]);
+            $("model-table").innerHTML = rows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(String(v))}</td></tr>`).join("");
+            if (!info.loaded) setTimeout(refreshModel, 3000);
+        } catch (e) {
+            $("status-text").textContent = "Server unreachable";
+            setTimeout(refreshModel, 5000);
+        }
+    }
+
+    function renderHistory() {
+        if (!history.length) { $("history").textContent = "No questions yet."; return; }
+        $("history").innerHTML = history.slice(-5).reverse().map(item =>
+            `<div class="history-item"><strong>${escapeHtml(item.question)}</strong>${escapeHtml(item.answer)}</div>`
+        ).join("");
+    }
+
+    async function ask() {
+        const question = $("question").value.trim();
+        if (question.length < 3) { $("answer").innerHTML = '<span class="error">Please type a question.</span>'; return; }
+        $("ask").disabled = true;
+        $("spinner").style.display = "inline-block";
+        $("answer").textContent = "Generating...";
+        $("answer-meta").textContent = "";
+        try {
+            const res = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    question,
+                    level: $("level").value,
+                    style: $("style").value,
+                    temperature: parseFloat($("temperature").value),
+                    max_new_tokens: parseInt($("max-tokens").value, 10),
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+            $("answer").textContent = data.answer;
+            $("answer-meta").textContent = `${data.level} · ${data.style} · ${data.latency_seconds}s · ${data.model.fine_tuned ? "fine-tuned" : "base"} ${data.model.base_model}`;
+            history.push({ question: data.question, answer: data.answer });
+            renderHistory();
+            refreshModel();
+        } catch (e) {
+            $("answer").innerHTML = `<span class="error">${escapeHtml(e.message)}</span>`;
+        } finally {
+            $("ask").disabled = false;
+            $("spinner").style.display = "none";
+        }
+    }
+
+    async function pollTraining() {
+        const res = await fetch("/train/status");
+        const job = await res.json();
+        $("train-status").textContent = job.status + (job.started_at ? ` (started ${job.started_at})` : "");
+        $("train").disabled = job.status === "running";
+        if (job.logs.length) {
+            $("train-logs").style.display = "block";
+            $("train-logs").textContent = job.logs.join("\n");
+            $("train-logs").scrollTop = $("train-logs").scrollHeight;
+        }
+        clearTimeout(trainingTimer);
+        if (job.status === "running") trainingTimer = setTimeout(pollTraining, 4000);
+        else if (job.status === "succeeded") refreshModel();
+    }
+
+    async function startTraining() {
+        if (!confirm("Start the full training pipeline? It can take a long time without a GPU.")) return;
+        const res = await fetch("/train", { method: "POST" });
+        if (!res.ok) { const data = await res.json(); alert(data.detail); }
+        pollTraining();
+    }
+
+    document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => { $("question").value = chip.textContent; }));
+    $("ask").addEventListener("click", ask);
+    $("clear").addEventListener("click", () => { $("question").value = ""; $("answer").textContent = "The answer will appear here."; $("answer-meta").textContent = ""; });
+    $("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(); });
+    $("train").addEventListener("click", startTraining);
+
+    refreshModel();
+    pollTraining();
+</script>
+</body>
+</html>

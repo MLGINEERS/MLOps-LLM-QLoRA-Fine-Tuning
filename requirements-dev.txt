@@ -1,0 +1,11 @@
+-r requirements.txt
+dvc==3.67.1
+pytest==9.1.1
+httpx==0.28.1
+moto[s3]==5.2.4
+ruff==0.17.2
+jupyter==1.1.1
+nbconvert==7.17.2
+ipykernel==7.4.0
+matplotlib==3.11.2
+seaborn==0.13.2

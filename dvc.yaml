@@ -1,0 +1,80 @@
+stages:
+  data_ingestion:
+    cmd: python src/llmFineTuner/pipeline/stage_01_data_ingestion.py
+    deps:
+      - src/llmFineTuner/pipeline/stage_01_data_ingestion.py
+      - src/llmFineTuner/components/data_ingestion.py
+      - config/config.yaml
+    params:
+      - SEED
+      - DATA.TEST_SIZE
+    outs:
+      - artifacts/data_ingestion
+
+  data_validation:
+    cmd: python src/llmFineTuner/pipeline/stage_02_data_validation.py
+    deps:
+      - src/llmFineTuner/pipeline/stage_02_data_validation.py
+      - src/llmFineTuner/components/data_validation.py
+      - config/schema.yaml
+      - artifacts/data_ingestion
+    outs:
+      - artifacts/data_validation
+
+  data_transformation:
+    cmd: python src/llmFineTuner/pipeline/stage_03_data_transformation.py
+    deps:
+      - src/llmFineTuner/pipeline/stage_03_data_transformation.py
+      - src/llmFineTuner/components/data_transformation.py
+      - src/llmFineTuner/utils/prompting.py
+      - artifacts/data_ingestion
+      - artifacts/data_validation
+    params:
+      - BASE_MODEL
+      - SYSTEM_PROMPT
+      - DEFAULT_LEVEL
+      - DEFAULT_STYLE
+      - STYLE_INSTRUCTIONS
+      - DATA
+    outs:
+      - artifacts/data_transformation
+
+  model_trainer:
+    cmd: python src/llmFineTuner/pipeline/stage_04_model_trainer.py
+    deps:
+      - src/llmFineTuner/pipeline/stage_04_model_trainer.py
+      - src/llmFineTuner/components/model_trainer.py
+      - src/llmFineTuner/utils/tokenization.py
+      - artifacts/data_transformation
+    params:
+      - BASE_MODEL
+      - FINE_TUNING
+      - TRAINING
+      - EVALUATION.MAX_EVAL_SAMPLES
+    outs:
+      - artifacts/model_trainer
+
+  model_evaluation:
+    cmd: python src/llmFineTuner/pipeline/stage_05_model_evaluation.py
+    deps:
+      - src/llmFineTuner/pipeline/stage_05_model_evaluation.py
+      - src/llmFineTuner/components/model_evaluation.py
+      - artifacts/data_transformation
+      - artifacts/model_trainer
+    params:
+      - EVALUATION
+    outs:
+      - artifacts/model_evaluation
+    metrics:
+      - scores.json:
+          cache: false
+
+  model_pusher:
+    cmd: python src/llmFineTuner/pipeline/stage_06_model_pusher.py
+    deps:
+      - src/llmFineTuner/pipeline/stage_06_model_pusher.py
+      - src/llmFineTuner/components/model_pusher.py
+      - artifacts/model_evaluation
+    outs:
+      - artifacts/model_pusher:
+          cache: false

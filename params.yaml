@@ -1,0 +1,48 @@
+BASE_MODEL: Qwen/Qwen2.5-0.5B-Instruct
+SYSTEM_PROMPT: You are an expert machine learning and deep learning tutor. Answer the question accurately and clearly.
+DEFAULT_LEVEL: Intermediate
+DEFAULT_STYLE: brief
+STYLE_INSTRUCTIONS:
+  brief: Answer in two or three sentences.
+  concise: Answer in one short sentence.
+SEED: 42
+
+DATA:
+  TEST_SIZE: 0.1
+  MIN_QUESTION_CHARS: 10
+  MIN_ANSWER_CHARS: 20
+  MAX_SEQ_LENGTH: 320
+
+FINE_TUNING:
+  METHOD: qlora
+  LORA_R: 16
+  LORA_ALPHA: 32
+  LORA_DROPOUT: 0.05
+  TARGET_MODULES: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+TRAINING:
+  EPOCHS: 1
+  BATCH_SIZE: 16
+  GRADIENT_ACCUMULATION_STEPS: 2
+  LEARNING_RATE: 0.0002
+  WEIGHT_DECAY: 0.0
+  WARMUP_RATIO: 0.03
+  LR_SCHEDULER: cosine
+  MAX_GRAD_NORM: 0.3
+  LOGGING_STEPS: 25
+  EVAL_STEPS: 250
+  GRADIENT_CHECKPOINTING: true
+  MAX_TRAIN_SAMPLES: null
+
+EVALUATION:
+  NUM_GENERATION_SAMPLES: 200
+  BATCH_SIZE: 16
+  MAX_NEW_TOKENS: 160
+  CHANGE_THRESHOLD: 0.0
+  MAX_EVAL_SAMPLES: 2000
+
+GENERATION:
+  MAX_NEW_TOKENS: 256
+  TEMPERATURE: 0.2
+  TOP_P: 0.9
+  REPETITION_PENALTY: 1.05

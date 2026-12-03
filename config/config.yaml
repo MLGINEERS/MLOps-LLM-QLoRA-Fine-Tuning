@@ -1,0 +1,47 @@
+artifacts_root: artifacts
+
+
+data_ingestion:
+  root_dir: artifacts/data_ingestion
+  dataset_name: Koushim/qa-ml-dl-jsonl
+  answer_files:
+    brief: brief_questions_with_answers.jsonl
+    concise: concise_questions_with_answers.jsonl
+  raw_data_file: artifacts/data_ingestion/raw.jsonl
+  train_data_file: artifacts/data_ingestion/train.jsonl
+  test_data_file: artifacts/data_ingestion/test.jsonl
+
+
+data_validation:
+  root_dir: artifacts/data_validation
+  schema_file: config/schema.yaml
+  report_file: artifacts/data_validation/report.json
+
+
+data_transformation:
+  root_dir: artifacts/data_transformation
+  train_data_file: artifacts/data_transformation/train.jsonl
+  test_data_file: artifacts/data_transformation/test.jsonl
+  report_file: artifacts/data_transformation/report.json
+
+
+model_trainer:
+  root_dir: artifacts/model_trainer
+  checkpoint_dir: artifacts/model_trainer/checkpoints
+  adapter_dir: artifacts/model_trainer/adapter
+  history_file: artifacts/model_trainer/history.json
+
+
+model_evaluation:
+  root_dir: artifacts/model_evaluation
+  production_adapter_dir: artifacts/model_evaluation/production_adapter
+  predictions_file: artifacts/model_evaluation/predictions.jsonl
+  report_file: artifacts/model_evaluation/report.json
+  scores_file: scores.json
+
+
+model_pusher:
+  root_dir: artifacts/model_pusher
+  serving_model_dir: model/adapter
+  s3_model_prefix: qa-assistant/adapter
+  report_file: artifacts/model_pusher/report.json

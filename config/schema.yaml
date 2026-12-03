@@ -1,0 +1,29 @@
+columns:
+  question: string
+  answer: string
+  topic: string
+  level: string
+  style: string
+
+required_columns:
+  - question
+  - answer
+  - style
+
+text_columns:
+  - question
+  - answer
+
+levels:
+  - Beginner
+  - Intermediate
+  - Skilled
+  - Advanced
+  - Expert
+
+styles:
+  - brief
+  - concise
+
+min_rows: 1000
+max_missing_ratio: 0.05

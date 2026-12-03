@@ -1,0 +1,17 @@
+{
+    "base_rouge1": 0.3687,
+    "base_rouge2": 0.1643,
+    "base_rougeL": 0.2827,
+    "base_token_f1": 0.3415,
+    "base_loss": 1.6271,
+    "base_perplexity": 5.0889,
+    "base_mean_answer_words": 73.45,
+    "fine_tuned_rouge1": 0.4692,
+    "fine_tuned_rouge2": 0.243,
+    "fine_tuned_rougeL": 0.3823,
+    "fine_tuned_token_f1": 0.4344,
+    "fine_tuned_loss": 1.2271,
+    "fine_tuned_perplexity": 3.4114,
+    "fine_tuned_mean_answer_words": 31.81,
+    "is_model_accepted": 1
+}
